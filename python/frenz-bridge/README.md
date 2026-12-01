@@ -15,22 +15,21 @@ Selecting EEG in Bridge includes two separately named streams:
   historical name is retained, but XML identifies it as processed comparison
   data rather than original packets.
 
-## Known SDK issue: repeated raw blocks
+## SDK version
 
-With frenztoolkit 0.3.2, the SDK raw store behind `_EEG_raw`, `_IMU_raw` and
-`_PPG_raw` sometimes appends the previous one-second block a second time
-(identical timestamps and values) and omits the following second. The three
-streams are affected at the same moments. It was seen 3 and 10 times in two
-68-second recordings on November 17, 2026, and in 4 of 13 earlier recordings.
-The Bluetooth packet counter stays consecutive across these moments, so the
-data reaches the computer; the missing rows were found in `_EEG_bluetooth` and
-the firmware streams.
+The sidecar runs frenztoolkit 0.3.3, and only that version: `pyproject.toml` pins it and the packet tap refuses
+any other (`SDK_VERSION` in `frenz_bluetooth.py`). Since 0.3.3 was published, the SDK's own start-up check
+refuses to run 0.3.2 and asks for the upgrade, so sidecars built with 0.3.2 no longer connect.
 
-The sidecar publishes the SDK rows unchanged and never deduplicates them. The
-repeat appears in a recording as a backward timestamp step of about one second;
-Bridge logs a warning when a recording ends with any, and counts them as
-`backward_steps` in the end report. Reported to Earable; remove this section
-and the warning in the device settings once a fixed SDK is adopted.
+frenztoolkit 0.3.2 sometimes appended the previous one-second block a second time to the raw store behind
+`_EEG_raw`, `_IMU_raw` and `_PPG_raw` and omitted the following second (3 and 10 times in two 68-second
+recordings on November 17, 2026). Earable fixed this in 0.3.3. A 294-second recording from FRENZI85 on
+December 1, 2026 had no repeated block, backward step or skipped second in any of the three streams, and
+4,111 consecutive Bluetooth packets. Recordings made with 0.3.2 can still contain the repeats; the stream
+metadata field `sdk_version` says which SDK produced a recording.
+
+The sidecar publishes the SDK rows unchanged and never deduplicates them. A backward timestamp step in any
+recorded stream is still counted as `backward_steps` in the end report and logged as a warning.
 
 `_focus` remains the unmodified SDK score history. Equal consecutive scores are
 separate observations and are never deduplicated by value or timestamp.
@@ -68,7 +67,7 @@ SDK shutdown is not called when startup never reached the Bluetooth-start stage.
 
 The callback only copies bytes into a bounded queue; Rust's existing LSL recorder
 provides SQLite durability downstream. An unsupported layout, queue overflow or
-unsupported SDK version fails explicitly. The tap supports frenztoolkit 0.3.2
+unsupported SDK version fails explicitly. The tap supports frenztoolkit 0.3.3
 and the observed FRENZI85 layout; a matching packet length alone is not a firmware
 compatibility certification. Stopping freezes capture and drains accepted packets.
 Packets still in memory can be lost if the process is killed: no claim of zero

@@ -177,7 +177,7 @@ jobs:
 
   test-helper:
     name: Test FRENZ helper (Python)
-    # The Earable SDK (frenztoolkit 0.3.2) ships compiled for Python 3.9; the helper's PyApp build uses the same.
+    # The Earable SDK (frenztoolkit 0.3.3) ships compiled for Python 3.9; the helper's PyApp build uses the same.
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4

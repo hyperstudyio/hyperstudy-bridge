@@ -9,7 +9,7 @@ import threading
 import time
 import uuid
 from frenz_streams import STREAMS, StreamPublisher, measure_clock_pair, timing_metadata
-from frenz_bluetooth import EEG_COLUMNS, EEG_SUFFIX, EegPacketTap
+from frenz_bluetooth import EEG_COLUMNS, EEG_SUFFIX, SDK_VERSION, EegPacketTap
 from frenz_permission import BluetoothPermissionError, await_bluetooth_permission
 
 shutdown_event = threading.Event()
@@ -64,7 +64,7 @@ def create_outlets(device_id, session_id, clock_pair):
                                channels, rate, fmt, f'frenz-{device_id}-{session_id}{suffix}')
         desc = info.desc()
         for name, value in {'schema_version':'4' if store == 'bluetooth' else '3', 'manufacturer':'Earable', 'device_id':device_id,
-                            'sdk_version':'0.3.2', 'sdk_store':store, 'sdk_key':key,
+                            'sdk_version':SDK_VERSION, 'sdk_store':store, 'sdk_key':key,
                             'timestamp_policy':policy, 'session_id':session_id,
                             **timing_metadata(store, policy, clock_pair),
                             'source_timestamp_column':'0' if store in ('raw','firmware','bluetooth') else 'none',
