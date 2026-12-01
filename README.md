@@ -237,9 +237,10 @@ its account. The name does not depend on the app identifier, so the installed ap
 same saved key. On macOS, the first time one build reads an entry the other saved, macOS may ask to allow access.
 
 Bridge 0.8 and earlier kept these values in an encrypted Stronghold file, `vault.hold`, in the app data folder.
-Bridge 0.9.1 to 0.9.4 moved them into the credential store on first launch and deleted that file. Later versions no
-longer read it: when upgrading straight from 0.8 or earlier, enter the band and product key again under
-**Configure**, and delete a leftover `vault.hold` by hand.
+Bridge 0.9.1 to 0.9.4 moved them into the credential store on first launch and deleted that file. Later versions
+cannot read it. Because that file's password was fixed in Bridge's source, a leftover `vault.hold` is deleted at
+start-up and a warning is logged: when upgrading straight from 0.8 or earlier, enter the band and product key again
+under **Configure**.
 
 ## Troubleshooting
 

@@ -106,6 +106,10 @@ async fn main() {
             // Initialize log emitter for batched frontend events
             init_log_emitter();
 
+            // Bridge 0.8 and earlier kept the FRENZ credentials in a vault whose password is in its source. This
+            // version cannot read it; a leftover one is deleted so the product key does not stay on disk.
+            secrets::remove_old_vault(&app_handle.path().app_data_dir()?.join("vault.hold"));
+
             // Initialize database storage
             let app_handle_for_db = app_handle.clone();
             tokio::spawn(async move {

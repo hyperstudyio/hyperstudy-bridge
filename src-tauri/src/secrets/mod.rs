@@ -9,6 +9,7 @@
 //! Only the keys in [`SECRET_KEYS`] can be read or written. Values never go into the log.
 
 use std::collections::{BTreeMap, HashMap};
+use std::path::Path;
 use std::sync::Arc;
 
 use keyring_core::{CredentialStore, Entry, Error as StoreError};
@@ -201,6 +202,33 @@ impl SecretsState {
     }
 }
 
+/// Deletes the credential vault of Bridge 0.8 and earlier (`vault.hold` in the app data folder) if one is still there.
+///
+/// That vault was encrypted with a password fixed in Bridge's source, so the product key in it is not protected from
+/// anyone who can read the file. Bridge 0.9.1 to 0.9.4 moved its values into the credential store and deleted it; this
+/// version cannot read it, so a vault found now is only removed and the values are entered again under Configure.
+/// Returns whether a vault was deleted.
+pub fn remove_old_vault(vault: &Path) -> bool {
+    match std::fs::remove_file(vault) {
+        Ok(()) => {
+            warn!(
+                "Deleted the credential file of Bridge 0.8 or earlier at {}. This version cannot read it: enter the \
+                 FRENZ band and product key again under Configure",
+                vault.display()
+            );
+            true
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+        Err(error) => {
+            warn!(
+                "Could not delete the credential file of Bridge 0.8 or earlier at {}: {error}. Delete it by hand",
+                vault.display()
+            );
+            false
+        }
+    }
+}
+
 /// The saved value for `key`, or `null`.
 #[tauri::command]
 pub async fn get_secret(
@@ -226,6 +254,16 @@ pub(crate) mod tests {
     use keyring_core::{mock, Credential};
     use std::any::Any;
     use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[test]
+    fn deletes_an_old_vault_and_reports_when_there_is_none() {
+        let vault =
+            std::env::temp_dir().join(format!("bridge-old-vault-{}.hold", std::process::id()));
+        std::fs::write(&vault, b"test-only vault bytes").unwrap();
+        assert!(remove_old_vault(&vault));
+        assert!(!vault.exists());
+        assert!(!remove_old_vault(&vault));
+    }
 
     /// A store backed by the keyring mock (in memory, never the real keychain).
     pub(crate) fn mock_store() -> (SecretStore, Arc<CredentialStore>) {
