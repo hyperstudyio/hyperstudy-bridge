@@ -106,12 +106,6 @@ async fn main() {
             // Initialize log emitter for batched frontend events
             init_log_emitter();
 
-            // Saved device credentials live in the OS credential store. Before any page can ask for them, start
-            // moving the keys out of the old Stronghold vault (the migration holds the store until it is done).
-            // TODO: Remove after 2027-03-01 (Stronghold vault migration)
-            let secrets_state = app.state::<secrets::SecretsState>();
-            secrets_state.migrate_stronghold_vault(app_handle.path().app_data_dir()?.join("vault.hold"));
-
             // Initialize database storage
             let app_handle_for_db = app_handle.clone();
             tokio::spawn(async move {

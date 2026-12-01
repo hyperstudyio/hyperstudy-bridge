@@ -8,10 +8,7 @@
 //!
 //! Only the keys in [`SECRET_KEYS`] can be read or written. Values never go into the log.
 
-pub mod stronghold_migration;
-
 use std::collections::{BTreeMap, HashMap};
-use std::path::PathBuf;
 use std::sync::Arc;
 
 use keyring_core::{CredentialStore, Entry, Error as StoreError};
@@ -20,9 +17,6 @@ use tokio::sync::Mutex;
 use tracing::{info, warn};
 
 /// The credential-store service name shared by every Bridge build.
-/// Suffix of the account under which the vault migration keeps a conflicting old value (see `keep_aside`).
-pub(crate) const SET_ASIDE_SUFFIX: &str = "from-old-vault";
-
 pub const SERVICE: &str = "io.hyperstudy.bridge";
 
 /// The secrets the app keeps. Anything else is refused.
@@ -142,29 +136,6 @@ impl SecretStore {
         }
     }
 
-    /// Keeps a value Bridge will not use under a separate account, `<key>.from-old-vault`, which no command reads or
-    /// writes. Used by the vault migration when the old vault's value differs from the saved one, so that value is
-    /// not destroyed along with the vault but can still be found in the system's credential manager. The value is
-    /// read back before this returns.
-    pub(crate) fn keep_aside(&self, key: &'static str, value: &str) -> Result<String, SecretError> {
-        let account = format!("{key}.{SET_ASIDE_SUFFIX}");
-        let entry = self
-            .store
-            .build(SERVICE, &account, None)
-            .map_err(|error| store_error(key, error))?;
-        entry
-            .set_password(value)
-            .map_err(|error| store_error(key, error))?;
-        match entry.get_password() {
-            Ok(saved) if saved == value => Ok(account),
-            Ok(_) => Err(SecretError::Store {
-                key,
-                message: "the set-aside copy did not read back".to_string(),
-            }),
-            Err(error) => Err(store_error(key, error)),
-        }
-    }
-
     /// Puts back the previous values of keys a failed save already changed.
     fn restore(&self, changed: &[(&'static str, Option<String>)]) {
         for (key, previous) in changed {
@@ -227,29 +198,6 @@ impl SecretsState {
         values: HashMap<String, Option<String>>,
     ) -> Result<Vec<&'static str>, String> {
         self.run(move |store| store.set_many(&values)).await
-    }
-
-    /// Moves the keys of a pre-0.9 Stronghold vault into the store, in the background. Takes the lock before
-    /// returning, so commands issued after this call wait for the migration.
-    // TODO: Remove after 2027-03-01 (Stronghold vault migration)
-    pub fn migrate_stronghold_vault(&self, vault: PathBuf) -> tokio::task::JoinHandle<()> {
-        let guard = self.store.clone().try_lock_owned();
-        tokio::task::spawn_blocking(move || {
-            let Ok(guard) = guard else {
-                warn!("Skipped the Stronghold vault migration: the credential store was in use");
-                return;
-            };
-            match &*guard {
-                Ok(store) => {
-                    stronghold_migration::migrate(store, &vault);
-                }
-                Err(_) if vault.exists() => warn!(
-                    "Left the Stronghold vault at {} in place: the system credential store is unavailable",
-                    vault.display()
-                ),
-                Err(_) => {}
-            }
-        })
     }
 }
 
