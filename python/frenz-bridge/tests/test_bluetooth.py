@@ -1,6 +1,6 @@
 import unittest
 
-from frenz_bluetooth import EEG_UUID, EegPacketTap, decode_eeg_rows
+from frenz_bluetooth import EEG_UUID, SDK_VERSION, EegPacketTap, decode_eeg_rows
 
 
 def packet(sequence=0, timestamp=1234):
@@ -67,7 +67,7 @@ class TapTests(unittest.IsolatedAsyncioTestCase):
 
         original = Client.start_notify
         tap = EegPacketTap(lambda: 42.0)
-        tap.install(Client, "0.3.2")
+        tap.install(Client, SDK_VERSION)
         try:
             client = Client()
             seen = []
@@ -93,7 +93,7 @@ class TapTests(unittest.IsolatedAsyncioTestCase):
                 self.callback = callback
 
         tap = EegPacketTap(lambda: 42.0, queue_limit=1)
-        tap.install(Client, "0.3.2")
+        tap.install(Client, SDK_VERSION)
         try:
             seen = []
 
@@ -116,7 +116,7 @@ class TapTests(unittest.IsolatedAsyncioTestCase):
                 self.callback = callback
 
         tap = EegPacketTap(lambda: 42.0)
-        tap.install(Client, "0.3.2")
+        tap.install(Client, SDK_VERSION)
         try:
             client = Client()
             seen = []
@@ -167,10 +167,10 @@ class TapTests(unittest.IsolatedAsyncioTestCase):
                 self.callback = callback
 
         tap = EegPacketTap(lambda: 42.0)
-        tap.install(Client, "0.3.2")
+        tap.install(Client, SDK_VERSION)
         try:
             with self.assertRaisesRegex(RuntimeError, "already installed"):
-                EegPacketTap(lambda: 42.0).install(Client, "0.3.2")
+                EegPacketTap(lambda: 42.0).install(Client, SDK_VERSION)
 
             def fail(sender, data):
                 raise ValueError("SDK callback failure")

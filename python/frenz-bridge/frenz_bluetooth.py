@@ -1,6 +1,6 @@
 """One-connection EEG tap. Original SDK callback inputs remain unchanged.
 
-Supported wire layout was verified against frenztoolkit 0.3.2 on FRENZI85.
+Supported wire layout was verified against frenztoolkit 0.3.2 and 0.3.3 on FRENZI85.
 Arrival time is an observation, not a calibrated sample acquisition timestamp.
 """
 
@@ -8,6 +8,8 @@ import inspect
 import threading
 from collections import deque
 
+# The one SDK version the tap and the stream metadata are verified against; pyproject.toml pins the same.
+SDK_VERSION = "0.3.3"
 EEG_UUID = "45420201-0000-ffff-ff45-415241424c45"
 EEG_SUFFIX = "_EEG_bluetooth"
 EEG_PACKET_TYPE = 6  # byte 1 of an EEG frame; it equals the channel count
@@ -85,7 +87,7 @@ class EegPacketTap:
                 if self.failure is not None or not self.accepting:
                     return
                 if len(payload) > 1 and payload[1] != EEG_PACKET_TYPE:
-                    # frenztoolkit 0.3.2's parser (get_data_from_eeg_binary_packet) returns no samples for any type
+                    # The SDK's parser (get_data_from_eeg_binary_packet) returns no samples for any type
                     # but 6, so these frames hold no EEG the SDK uses. The band sends a type-106 one about 0.6 s into
                     # some connects. Count them by type; never decode them.
                     kind = str(payload[1])
@@ -172,7 +174,7 @@ class EegPacketTap:
             from importlib.metadata import version
 
             sdk_version = version("frenztoolkit")
-        if sdk_version != "0.3.2":
+        if sdk_version != SDK_VERSION:
             raise RuntimeError("Unsupported SDK version for EEG packet capture")
         if self.client_class is not None or getattr(
             client_class.start_notify, "_frenz_tap", False
