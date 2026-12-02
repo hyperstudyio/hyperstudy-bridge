@@ -133,6 +133,10 @@
 
   const heartRate = $derived(latest(channel(traces, 'heart', 'heart:rate_bpm')));
   const heartQuality = $derived(latest(channel(traces, 'heart', 'heart:quality')));
+  const breathingRate = $derived(latest(channel(traces, 'breathing', 'breathing:rate_bpm')));
+  const breathingQuality = $derived(latest(channel(traces, 'breathing', 'breathing:quality')));
+  const oxygen = $derived(latest(channel(traces, 'oxygen', 'oxygen:spo2_percent')));
+  const oxygenQuality = $derived(latest(channel(traces, 'oxygen', 'oxygen:quality')));
   const contact = $derived(latest(channel(traces, 'contact', 'state')));
   const battery = $derived(latest(channel(traces, 'battery', 'percent')));
   const upright = $derived(latest(channel(traces, 'head', 'tilt:from_upright_deg')));
@@ -372,6 +376,28 @@
           </span>
         </div>
         <div class="tile">
+          <span class="tile-label">Breathing</span>
+          <span class="tile-value">{number(breathingRate)}<small> / min</small></span>
+          <span class="tile-note">
+            {breathingQuality === null
+              ? 'needs 60 s of pulse'
+              : breathingQuality >= 0.5
+                ? 'experimental, not validated'
+                : 'no clear rhythm, unreliable'}
+          </span>
+        </div>
+        <div class="tile">
+          <span class="tile-label">Oxygen</span>
+          <span class="tile-value">{number(oxygen)}<small> %</small></span>
+          <span class="tile-note">
+            {oxygenQuality === null
+              ? 'needs 20 s of pulse'
+              : oxygenQuality >= 0.9
+                ? 'experimental, uncalibrated'
+                : 'weak signal, unreliable'}
+          </span>
+        </div>
+        <div class="tile">
           <span class="tile-label">Blinks</span>
           <span class="tile-value">{number(blinks)}<small> / min</small></span>
           <span class="tile-note">over the time shown</span>
@@ -563,7 +589,7 @@
   }
   .live-tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
     gap: 0.75rem;
     padding: 1rem 1.25rem 0.5rem;
   }

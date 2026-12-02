@@ -96,6 +96,8 @@ const BUILT_IN_TRACES = new Set([
   'eog',
   'brow-emg',
   'heart',
+  'breathing',
+  'oxygen',
   'head',
   'eeg-power',
   // The pipeline editor's trial run: drawn in the editor, and gone when the trial ends.
