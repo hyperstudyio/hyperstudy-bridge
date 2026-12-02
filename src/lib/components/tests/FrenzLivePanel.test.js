@@ -5,13 +5,22 @@ import FrenzLivePanel from '../FrenzLivePanel.svelte';
 
 vi.mock('../../services/tauri.js', () => ({ getFrenzNativeRecent: vi.fn(async () => []) }));
 
-const model = (name, channels, values) => ({ name, channels, t: values[0].map((_, i) => i * 5), values });
+const model = (name, channels, values) => ({
+  name,
+  channels,
+  t: values[0].map((_, i) => i * 5),
+  values,
+});
 const tile = label => screen.getByText(label).closest('.tile');
 
 it('shows breathing and oxygen from the openfrenz models, and says when not to trust them', async () => {
   getFrenzNativeRecent.mockResolvedValue([
     model('breathing', ['breathing:rate_bpm', 'breathing:quality'], [[14.2], [0.7]]),
-    model('oxygen', ['oxygen:ratio', 'oxygen:spo2_percent', 'oxygen:quality'], [[0.48], [98.0], [0.95]]),
+    model(
+      'oxygen',
+      ['oxygen:ratio', 'oxygen:spo2_percent', 'oxygen:quality'],
+      [[0.48], [98.0], [0.95]]
+    ),
   ]);
   const { unmount } = render(FrenzLivePanel, { isOpen: true, device: 'FRENZT01' });
   await waitFor(() => expect(tile('Breathing')).toHaveTextContent('14/ min'));
@@ -22,7 +31,11 @@ it('shows breathing and oxygen from the openfrenz models, and says when not to t
 
   getFrenzNativeRecent.mockResolvedValue([
     model('breathing', ['breathing:rate_bpm', 'breathing:quality'], [[7.5], [0.3]]),
-    model('oxygen', ['oxygen:ratio', 'oxygen:spo2_percent', 'oxygen:quality'], [[0.7], [92.5], [0.6]]),
+    model(
+      'oxygen',
+      ['oxygen:ratio', 'oxygen:spo2_percent', 'oxygen:quality'],
+      [[0.7], [92.5], [0.6]]
+    ),
   ]);
   render(FrenzLivePanel, { isOpen: true, device: 'FRENZT01' });
   await waitFor(() => expect(tile('Breathing')).toHaveTextContent('no clear rhythm, unreliable'));
