@@ -142,7 +142,7 @@ async fn a_replayed_band_is_published_and_readable() {
     assert_eq!(brow.channels, ["brow:log_sd"]);
     assert!(brow.t.len() > 5, "brow-emg gave {} steps", brow.t.len());
     let stats = native.stats().expect("no stats while streaming");
-    assert_eq!(stats["active_stream_count"], 13);
+    assert_eq!(stats["active_stream_count"], 15);
     assert_eq!(stats["devices"][0]["device_name"], "FRENZT01");
     assert_eq!(stats["devices"][0]["streams"][0]["suffix"], "_EEG");
     assert_eq!(stats["devices"][0]["streams"][0]["channel_count"], 4);

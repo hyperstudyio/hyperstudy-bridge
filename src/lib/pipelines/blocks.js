@@ -243,6 +243,37 @@ export const BLOCKS = {
       number('window_steps', 'Steps gathered', 6),
     ],
   },
+  breathing: {
+    group: 'Features',
+    label: 'Breathing',
+    reads: 'signal',
+    gives: 'features',
+    about:
+      'Breaths a minute from the slow swing of a pulse channel. Experimental; gather a minute.',
+    settings: [
+      { key: 'channel', label: 'Channel', type: 'text', pick: 'channels', default: 'tag3' },
+      number('window_steps', 'Steps gathered', 12),
+    ],
+  },
+  oxygen: {
+    group: 'Features',
+    label: 'Oxygen',
+    reads: 'signal',
+    gives: 'features',
+    about:
+      'The red to infrared ratio of the pulse and the saturation it suggests. Experimental, uncalibrated.',
+    settings: [
+      { key: 'red', label: 'Red channel', type: 'text', pick: 'channels', default: 'tag2' },
+      {
+        key: 'infrared',
+        label: 'Infrared channel',
+        type: 'text',
+        pick: 'channels',
+        default: 'tag3',
+      },
+      number('window_steps', 'Steps gathered', 4),
+    ],
+  },
   peaks: {
     group: 'Events',
     label: 'Peaks',

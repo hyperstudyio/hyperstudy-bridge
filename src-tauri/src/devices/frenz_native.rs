@@ -27,10 +27,12 @@ use tokio::task::JoinHandle;
 use tracing::{error, info, warn};
 
 /// The openfrenz models run on every connection, and the LSL stream each one becomes.
-pub const MODELS: [(&str, &str); 5] = [
+pub const MODELS: [(&str, &str); 7] = [
     ("eog", "_EOG_openfrenz"),
     ("brow-emg", "_BROW_EMG_openfrenz"),
     ("heart", "_HEART_openfrenz"),
+    ("breathing", "_BREATHING_openfrenz"),
+    ("oxygen", "_OXYGEN_openfrenz"),
     ("head", "_HEAD_openfrenz"),
     ("eeg-power", "_EEG_POWER_openfrenz"),
 ];

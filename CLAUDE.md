@@ -53,7 +53,7 @@ HyperStudy Bridge is a unified, high-performance desktop application that serves
   the native connection. The two must never hold the band together; the start commands refuse while the other is active.
 - **SDK helper**: the Python sidecar above, with the vendor's derived streams (focus, sleep stage, posture), product key needed.
 - **openfrenz** (`devices/frenz_native.rs`): Bridge connects over Bluetooth with the `frenz` crate, runs openfrenz's
-  built-in models (`eog`, `brow-emg`, `heart`, `head`) and publishes everything as LSL outlets named `<band>_<STREAM>` with
+  built-in models (`eog`, `brow-emg`, `heart`, `breathing`, `oxygen`, `head`, `eeg-power`) and publishes everything as LSL outlets named `<band>_<STREAM>` with
   source id `frenz-<band>-<session uuid>_<STREAM>`, the pattern HyperStudy groups FRENZ streams by. The window draws them in
   `FrenzLivePanel.svelte`. Experimental; the SDK helper stays until openfrenz replaces it.
 - **Extra models**: the FRENZ `models` setting lists Hugging Face repositories (`owner/name`) run alongside the
