@@ -8,10 +8,8 @@
 //!
 //! Only the keys in [`SECRET_KEYS`] can be read or written. Values never go into the log.
 
-pub mod stronghold_migration;
-
 use std::collections::{BTreeMap, HashMap};
-use std::path::PathBuf;
+use std::path::Path;
 use std::sync::Arc;
 
 use keyring_core::{CredentialStore, Entry, Error as StoreError};
@@ -20,9 +18,6 @@ use tokio::sync::Mutex;
 use tracing::{info, warn};
 
 /// The credential-store service name shared by every Bridge build.
-/// Suffix of the account under which the vault migration keeps a conflicting old value (see `keep_aside`).
-pub(crate) const SET_ASIDE_SUFFIX: &str = "from-old-vault";
-
 pub const SERVICE: &str = "io.hyperstudy.bridge";
 
 /// The secrets the app keeps. Anything else is refused.
@@ -142,29 +137,6 @@ impl SecretStore {
         }
     }
 
-    /// Keeps a value Bridge will not use under a separate account, `<key>.from-old-vault`, which no command reads or
-    /// writes. Used by the vault migration when the old vault's value differs from the saved one, so that value is
-    /// not destroyed along with the vault but can still be found in the system's credential manager. The value is
-    /// read back before this returns.
-    pub(crate) fn keep_aside(&self, key: &'static str, value: &str) -> Result<String, SecretError> {
-        let account = format!("{key}.{SET_ASIDE_SUFFIX}");
-        let entry = self
-            .store
-            .build(SERVICE, &account, None)
-            .map_err(|error| store_error(key, error))?;
-        entry
-            .set_password(value)
-            .map_err(|error| store_error(key, error))?;
-        match entry.get_password() {
-            Ok(saved) if saved == value => Ok(account),
-            Ok(_) => Err(SecretError::Store {
-                key,
-                message: "the set-aside copy did not read back".to_string(),
-            }),
-            Err(error) => Err(store_error(key, error)),
-        }
-    }
-
     /// Puts back the previous values of keys a failed save already changed.
     fn restore(&self, changed: &[(&'static str, Option<String>)]) {
         for (key, previous) in changed {
@@ -228,28 +200,32 @@ impl SecretsState {
     ) -> Result<Vec<&'static str>, String> {
         self.run(move |store| store.set_many(&values)).await
     }
+}
 
-    /// Moves the keys of a pre-0.9 Stronghold vault into the store, in the background. Takes the lock before
-    /// returning, so commands issued after this call wait for the migration.
-    // TODO: Remove after 2027-03-01 (Stronghold vault migration)
-    pub fn migrate_stronghold_vault(&self, vault: PathBuf) -> tokio::task::JoinHandle<()> {
-        let guard = self.store.clone().try_lock_owned();
-        tokio::task::spawn_blocking(move || {
-            let Ok(guard) = guard else {
-                warn!("Skipped the Stronghold vault migration: the credential store was in use");
-                return;
-            };
-            match &*guard {
-                Ok(store) => {
-                    stronghold_migration::migrate(store, &vault);
-                }
-                Err(_) if vault.exists() => warn!(
-                    "Left the Stronghold vault at {} in place: the system credential store is unavailable",
-                    vault.display()
-                ),
-                Err(_) => {}
-            }
-        })
+/// Deletes the credential vault of Bridge 0.8 and earlier (`vault.hold` in the app data folder) if one is still there.
+///
+/// That vault was encrypted with a password fixed in Bridge's source, so the product key in it is not protected from
+/// anyone who can read the file. Bridge 0.9.1 to 0.9.4 moved its values into the credential store and deleted it; this
+/// version cannot read it, so a vault found now is only removed and the values are entered again under Configure.
+/// Returns whether a vault was deleted.
+pub fn remove_old_vault(vault: &Path) -> bool {
+    match std::fs::remove_file(vault) {
+        Ok(()) => {
+            warn!(
+                "Deleted the credential file of Bridge 0.8 or earlier at {}. This version cannot read it: enter the \
+                 FRENZ band and product key again under Configure",
+                vault.display()
+            );
+            true
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+        Err(error) => {
+            warn!(
+                "Could not delete the credential file of Bridge 0.8 or earlier at {}: {error}. Delete it by hand",
+                vault.display()
+            );
+            false
+        }
     }
 }
 
@@ -278,6 +254,16 @@ pub(crate) mod tests {
     use keyring_core::{mock, Credential};
     use std::any::Any;
     use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[test]
+    fn deletes_an_old_vault_and_reports_when_there_is_none() {
+        let vault =
+            std::env::temp_dir().join(format!("bridge-old-vault-{}.hold", std::process::id()));
+        std::fs::write(&vault, b"test-only vault bytes").unwrap();
+        assert!(remove_old_vault(&vault));
+        assert!(!vault.exists());
+        assert!(!remove_old_vault(&vault));
+    }
 
     /// A store backed by the keyring mock (in memory, never the real keychain).
     pub(crate) fn mock_store() -> (SecretStore, Arc<CredentialStore>) {
