@@ -1,6 +1,6 @@
 [package]
 name = "hyperstudy-bridge"
-version = "0.9.4"
+version = "0.9.5"
 description = "HyperStudy Bridge - Hardware Device Integration"
 authors = ["Luke Chang <luke.j.chang@dartmouth.edu>"]
 license = "MIT"
