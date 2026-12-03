@@ -277,8 +277,8 @@ interface DeviceStatus {
    Hugging Face token for private models) live
    in the OS credential store via the `keyring` crate (`src-tauri/src/secrets/`, frontend `src/lib/services/secrets.js`):
    service `io.hyperstudy.bridge`, account = the key name, an allowlist of keys, and values never logged. The service
-   name is fixed, so installed and dev builds share the saved key. The old Stronghold `vault.hold` is migrated once
-   and deleted (`secrets/stronghold_migration.rs`, removal due 2027-03-01). Tests use keyring's mock store, never the
+   name is fixed, so installed and dev builds share the saved key. The old Stronghold `vault.hold` (Bridge 0.8 and earlier) is no
+   longer read; 0.9.1 to 0.9.4 migrated it, and a leftover one is deleted at start-up (`secrets::remove_old_vault`). Tests use keyring's mock store, never the
    real Keychain.
 3. **Input Validation**: Sanitize all external inputs
 4. **Error Messages**: Don't expose system details in errors

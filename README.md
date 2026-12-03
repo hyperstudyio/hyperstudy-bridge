@@ -237,11 +237,10 @@ its account. The name does not depend on the app identifier, so the installed ap
 same saved key. On macOS, the first time one build reads an entry the other saved, macOS may ask to allow access.
 
 Bridge 0.8 and earlier kept these values in an encrypted Stronghold file, `vault.hold`, in the app data folder.
-On first launch, a newer Bridge moves them into the credential store and deletes that file. A value the credential
-store already has is kept; if the file held a different one (for example, the installed app and a development
-build had different keys saved), that one is kept in the credential store as `frenz_product_key.from-old-vault`
-(or `frenz_device_id.from-old-vault`), where Keychain Access or Credential Manager can show it. If the file cannot
-be read, it is left in place, a warning is logged, and the product key can be entered again under **Configure**.
+Bridge 0.9.1 to 0.9.4 moved them into the credential store on first launch and deleted that file. Later versions
+cannot read it. Because that file's password was fixed in Bridge's source, a leftover `vault.hold` is deleted at
+start-up and a warning is logged: when upgrading straight from 0.8 or earlier, enter the band and product key again
+under **Configure**.
 
 ## Troubleshooting
 
