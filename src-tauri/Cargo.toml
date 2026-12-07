@@ -56,8 +56,8 @@ dashmap = "6"
 uuid = { version = "1", features = ["v4"] }
 
 # FRENZ without the vendor SDK helper: the band's Bluetooth client and the signal models (src/devices/frenz_native.rs).
-frenz = { git = "https://github.com/ljchang/openfrenz.git", rev = "f9a0e8aefe5bf5d60b8462b437b0d525ccd95204" }
-frenz-model = { git = "https://github.com/ljchang/openfrenz.git", rev = "f9a0e8aefe5bf5d60b8462b437b0d525ccd95204", features = ["hub"] }
+frenz = { git = "https://github.com/ljchang/openfrenz.git", rev = "6298eb91449a87104a8f352736e53205f8add551" }
+frenz-model = { git = "https://github.com/ljchang/openfrenz.git", rev = "6298eb91449a87104a8f352736e53205f8add551", features = ["hub"] }
 
 # Database
 # One SQLite library for the whole app: study recordings (recording/) and the log database (storage/).
