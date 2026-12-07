@@ -440,6 +440,67 @@ async fn real_band() {
     native.stop().await;
 }
 
+/// Minutes of a real band, kept whole: the window's half minute is read every 5 s and stitched by time, the pulse
+/// models are printed as they come, and everything is written as JSON for a closer look.
+/// `FRENZ_BAND=FRENZI85 FRENZ_SECONDS=240 FRENZ_DUMP=/tmp/band.json cargo test --test frenz_native real_band_kept -- --ignored --nocapture`.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore]
+async fn real_band_kept() {
+    let name = std::env::var("FRENZ_BAND").expect("set FRENZ_BAND to the band's name");
+    let seconds: u64 = std::env::var("FRENZ_SECONDS")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(240);
+    let dump = std::env::var("FRENZ_DUMP").expect("set FRENZ_DUMP to the file to write");
+    let native = FrenzNative::new();
+    native.start(&name, &[], &[], None, None).await.unwrap();
+    let started = std::time::Instant::now();
+    let mut kept: std::collections::BTreeMap<
+        String,
+        hyperstudy_bridge::devices::frenz_native::Trace,
+    > = Default::default();
+    while started.elapsed().as_secs() < seconds {
+        tokio::time::sleep(Duration::from_secs(5)).await;
+        for trace in native.recent(30.0).await {
+            let all = kept.entry(trace.name.clone()).or_insert_with(|| {
+                hyperstudy_bridge::devices::frenz_native::Trace {
+                    name: trace.name.clone(),
+                    channels: trace.channels.clone(),
+                    t: Vec::new(),
+                    values: vec![Vec::new(); trace.channels.len()],
+                }
+            });
+            let after = all.t.last().copied().unwrap_or(f64::MIN);
+            for (i, &t) in trace.t.iter().enumerate() {
+                if t > after {
+                    all.t.push(t);
+                    for (c, column) in trace.values.iter().enumerate() {
+                        all.values[c].push(column[i]);
+                    }
+                    if ["heart", "breathing", "oxygen"].contains(&trace.name.as_str()) {
+                        let row: Vec<String> = trace
+                            .values
+                            .iter()
+                            .map(|column| format!("{:.2}", column[i]))
+                            .collect();
+                        println!(
+                            "{:>4} s {:>9}: {}",
+                            started.elapsed().as_secs(),
+                            trace.name,
+                            row.join("  ")
+                        );
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(native.status().state, NativeState::Streaming);
+    native.stop().await;
+    let traces: Vec<_> = kept.into_values().collect();
+    std::fs::write(&dump, serde_json::to_string(&traces).unwrap()).unwrap();
+    println!("wrote {dump}");
+}
+
 /// A private Hugging Face model on a replayed recording:
 /// `FRENZ_REPLAY=rec.sqlite FRENZ_MODELS=owner/name HF_TOKEN=... cargo test --test frenz_native hub_model -- --ignored --nocapture`.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
