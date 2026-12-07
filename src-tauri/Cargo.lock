@@ -1523,7 +1523,7 @@ dependencies = [
 [[package]]
 name = "frenz"
 version = "0.3.0"
-source = "git+https://github.com/ljchang/openfrenz.git?rev=81be0f0dc4e5bfe89d1baa001659d975224cd4f6#81be0f0dc4e5bfe89d1baa001659d975224cd4f6"
+source = "git+https://github.com/ljchang/openfrenz.git?rev=f9a0e8aefe5bf5d60b8462b437b0d525ccd95204#f9a0e8aefe5bf5d60b8462b437b0d525ccd95204"
 dependencies = [
  "btleplug",
  "frenz-proto",
@@ -1539,7 +1539,7 @@ dependencies = [
 [[package]]
 name = "frenz-export"
 version = "0.3.0"
-source = "git+https://github.com/ljchang/openfrenz.git?rev=81be0f0dc4e5bfe89d1baa001659d975224cd4f6#81be0f0dc4e5bfe89d1baa001659d975224cd4f6"
+source = "git+https://github.com/ljchang/openfrenz.git?rev=f9a0e8aefe5bf5d60b8462b437b0d525ccd95204#f9a0e8aefe5bf5d60b8462b437b0d525ccd95204"
 dependencies = [
  "arrow-array",
  "arrow-schema",
@@ -1555,7 +1555,7 @@ dependencies = [
 [[package]]
 name = "frenz-model"
 version = "0.3.0"
-source = "git+https://github.com/ljchang/openfrenz.git?rev=81be0f0dc4e5bfe89d1baa001659d975224cd4f6#81be0f0dc4e5bfe89d1baa001659d975224cd4f6"
+source = "git+https://github.com/ljchang/openfrenz.git?rev=f9a0e8aefe5bf5d60b8462b437b0d525ccd95204#f9a0e8aefe5bf5d60b8462b437b0d525ccd95204"
 dependencies = [
  "frenz",
  "frenz-export",
@@ -1571,7 +1571,7 @@ dependencies = [
 [[package]]
 name = "frenz-proto"
 version = "0.3.0"
-source = "git+https://github.com/ljchang/openfrenz.git?rev=81be0f0dc4e5bfe89d1baa001659d975224cd4f6#81be0f0dc4e5bfe89d1baa001659d975224cd4f6"
+source = "git+https://github.com/ljchang/openfrenz.git?rev=f9a0e8aefe5bf5d60b8462b437b0d525ccd95204#f9a0e8aefe5bf5d60b8462b437b0d525ccd95204"
 
 [[package]]
 name = "futures"
